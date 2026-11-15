@@ -149,6 +149,33 @@ The decode context pack inserts an explicit "NOT AVAILABLE" stub instead
 The freely published TFM system-code list and component-code list *are*
 included under `knowledge_base/`.
 
+## CI and security checks
+
+Every push to `master` and every pull request runs these GitHub Actions
+workflows (`.github/workflows/`). The security ones also run weekly, so
+vulnerabilities disclosed after a merge still surface.
+
+| Check | Workflow | What it does |
+|---|---|---|
+| Tests | `ci.yml` | Installs `requirements.txt` on Python 3.12 and 3.13, then runs the unit tests, the integration tests and `validate_examples`. |
+| Dependency scanning | `security.yml` | `pip-audit` checks the pinned requirements (and everything they pull in) for known vulnerabilities; Dependency Review blocks a PR that introduces a dependency with a high-severity one. |
+| Secret scanning | `security.yml` | `gitleaks` scans the full git history for committed keys, tokens and passwords. |
+| SAST | `codeql.yml` | CodeQL analyses the Python code and the workflow files; findings land under **Security → Code scanning**. |
+
+`.github/dependabot.yml` additionally opens weekly update PRs for the Python
+dependencies and the Actions versions.
+
+The integration tests (`tests/integration/`) chain the real entry points end
+to end on committed data only: CSV → unique labels → batch → deterministic
+decode, a committed batch scored against its gold set, decoded labels → Brick
+graphs, and the room-heating pipeline on the synthetic fixture through to the
+enriched graphs. Run the same checks locally with:
+
+```bash
+python -m pytest tests --ignore=tests/integration -q   # unit tests
+python -m pytest tests/integration -q                  # pipeline end to end
+```
+
 ## Layout
 
 ```
@@ -173,7 +200,8 @@ byggminne/
 │   ├── validate/                  # schema validation
 │   ├── common/                    # shared IO/token helpers
 │   └── PDF-parser/                # optional PDF→Markdown side tools (pymupdf)
-├── tests/                         # pytest suite + gold sets (tests/gold/<id>/) + synthetic fixtures
+├── tests/                         # pytest suite + gold sets (tests/gold/<id>/) + synthetic fixtures + integration/ (end-to-end)
+├── .github/                       # CI, security workflows and Dependabot config
 ├── docs/                          # evaluation guide, output explainer, heating plan, parser analysis
 └── .claude/skills/                # /decode and /enrich — the LLM leg (Claude Code)
 ```
