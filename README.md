@@ -162,7 +162,7 @@ vulnerabilities disclosed after a merge still surface.
 | Secret scanning | `security.yml` | `gitleaks` scans the full git history for committed keys, tokens and passwords. |
 | SAST | `codeql.yml` | CodeQL analyses the Python code and the workflow files; findings land under **Security → Code scanning**. |
 
-`.github/dependabot.yml` additionally opens weekly update PRs for the Python
+`.github/dependabot.yml` additionally opens monthly update PRs for the Python
 dependencies and the Actions versions.
 
 The integration tests (`tests/integration/`) chain the real entry points end

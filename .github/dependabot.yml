@@ -1,11 +1,11 @@
-# Weekly update PRs for the pinned Python dependencies and for the GitHub
+# Monthly update PRs for the pinned Python dependencies and for the GitHub
 # Actions used by the workflows. Each PR runs the full CI before merge.
 version: 2
 updates:
   - package-ecosystem: pip
     directory: "/"
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
     groups:
       python-dependencies:
@@ -15,7 +15,7 @@ updates:
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       github-actions:
         patterns: ["*"]

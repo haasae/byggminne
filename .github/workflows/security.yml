@@ -10,8 +10,8 @@ on:
     - cron: "23 5 * * 1"   # Mondays 05:23 UTC
   workflow_dispatch:
 
-permissions:
-  contents: read
+# Nothing is granted by default; each job below lists exactly what it needs.
+permissions: {}
 
 concurrency:
   group: security-${{ github.workflow }}-${{ github.ref }}
@@ -22,12 +22,14 @@ jobs:
     name: Dependency scan (pip-audit)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.13"
 
@@ -45,30 +47,30 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      pull-requests: write   # posts the summary comment when it finds something
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
 
       # Blocks a PR that ADDS or bumps a dependency to a version with a known
-      # vulnerability of high severity or worse.
-      - uses: actions/dependency-review-action@v4
+      # vulnerability of high severity or worse. Results show in the job summary.
+      - uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4.9.0
         with:
           fail-on-severity: high
-          comment-summary-in-pr: on-failure
 
   gitleaks:
     name: Secret scan (gitleaks)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           fetch-depth: 0             # full history: secrets hide in old commits
           persist-credentials: false
 
-      - uses: gitleaks/gitleaks-action@v3
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_COMMENTS: "false"

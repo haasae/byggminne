@@ -10,8 +10,8 @@ on:
     - cron: "41 5 * * 1"   # Mondays 05:41 UTC
   workflow_dispatch:
 
-permissions:
-  contents: read
+# Nothing is granted by default; each job below lists exactly what it needs.
+permissions: {}
 
 concurrency:
   group: codeql-${{ github.workflow }}-${{ github.ref }}
@@ -24,23 +24,22 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      actions: read
       security-events: write   # upload results to code scanning
     strategy:
       fail-fast: false
       matrix:
         language: [python, actions]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
 
-      - uses: github/codeql-action/init@v4
+      - uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
           languages: ${{ matrix.language }}
           build-mode: none
           queries: security-extended
 
-      - uses: github/codeql-action/analyze@v4
+      - uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
           category: "/language:${{ matrix.language }}"
