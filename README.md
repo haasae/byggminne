@@ -157,7 +157,7 @@ vulnerabilities disclosed after a merge still surface.
 
 | Check | Workflow | What it does |
 |---|---|---|
-| Tests | `ci.yml` | Installs `requirements.txt` on Python 3.12 and 3.13, then runs the unit tests, the integration tests and `validate_examples`. |
+| Tests | `ci.yml` | Installs `requirements.txt` on Python 3.11, 3.12 and 3.13, then runs the unit tests, the integration tests and `validate_examples`. |
 | Dependency scanning | `security.yml` | `pip-audit` checks the pinned requirements (and everything they pull in) for known vulnerabilities; Dependency Review blocks a PR that introduces a dependency with a high-severity one. |
 | Secret scanning | `security.yml` | `gitleaks` scans the full git history for committed keys, tokens and passwords. |
 | SAST | `codeql.yml` | CodeQL analyses the Python code and the workflow files; findings land under **Security → Code scanning**. |
