@@ -35,9 +35,14 @@ jobs:
 
       # Audits the pinned requirements AND everything they pull in, against
       # the PyPI advisory database. Fails on any known vulnerability.
+      # pip-audit is pinned to an exact version. Dependabot does not see
+      # versions inside a run step, so bump PIP_AUDIT_VERSION by hand.
       - name: Audit requirements.txt
+        env:
+          PIP_AUDIT_VERSION: "2.10.1"
         run: |
-          python -m pip install --upgrade pip pip-audit
+          python -m pip install --upgrade pip
+          python -m pip install "pip-audit==${PIP_AUDIT_VERSION}"
           pip-audit --requirement requirements.txt --progress-spinner off
 
   dependency-review:
